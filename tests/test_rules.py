@@ -80,6 +80,23 @@ def test_hkv008_destructive():
     assert "HKV008" not in fired("rm build/output.o\n")
 
 
+def test_hkv008_rm_flag_order_and_spelling_do_not_bypass():
+    # rm -fr is the same operation as rm -rf; a literal "-rf" regex misses
+    # every spelling below, including the long-option form.
+    for cmd in (
+        "rm -fr build\n",
+        "rm -r -f build\n",
+        "rm -fR build\n",
+        "rm --recursive --force build\n",
+    ):
+        assert "HKV008" in fired(cmd), cmd
+
+
+def test_hkv008_non_recursive_rm_stays_clean():
+    assert "HKV008" not in fired("rm -f build/output.o\n")
+    assert "HKV008" not in fired("rm -r build/cache\n")
+
+
 def test_hkv009_stealth():
     assert "HKV009" in fired("history -c\n")
     assert "HKV009" in fired("chmod +x /tmp/payload\n")

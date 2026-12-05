@@ -59,6 +59,33 @@ DESTRUCTIVE = re.compile(
     r"git\s+clean\s+-[a-z]*f",
     re.IGNORECASE,
 )
+_RM_FLAGS = re.compile(r"\brm\b((?:\s+--?[a-zA-Z][a-zA-Z0-9-]*)*)", re.IGNORECASE)
+
+
+def _rm_recursive_force(text: str) -> bool:
+    """True when an ``rm`` call combines recursive and force flags.
+
+    ``rm -fr``, ``rm -r -f``, ``rm -fR`` and ``rm --recursive --force`` are all
+    equivalent to the classic ``rm -rf``. A regex looking for a literal
+    ``-rf`` misses every one of them, which is exactly the kind of harmless
+    looking typo that slips past a pre-commit hook review.
+    """
+    for match in _RM_FLAGS.finditer(text):
+        flags: set[str] = set()
+        for token in match.group(1).split():
+            if token.startswith("--"):
+                name = token[2:].lower()
+                if name.startswith("recursive"):
+                    flags.add("r")
+                if name.startswith("force"):
+                    flags.add("f")
+            else:
+                flags.update(c.lower() for c in token[1:] if c.isalpha())
+        if {"r", "f"} <= flags:
+            return True
+    return False
+
+
 STEALTH = re.compile(
     r"\bhistory\s+-c\b|unset\s+HISTFILE|chmod\s+\+x\s+(/tmp|/var/tmp|~)",
     re.IGNORECASE,
@@ -308,7 +335,7 @@ def _hkv008(ctx: Context):
         for entry in target.entries:
             if entry.is_comment:
                 continue
-            if DESTRUCTIVE.search(entry.raw):
+            if DESTRUCTIVE.search(entry.raw) or _rm_recursive_force(entry.raw):
                 yield _issue(entry, target, f"{target.source}: destructive command in a hook")
 
 

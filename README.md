@@ -1,7 +1,7 @@
 # hookvet
 
 [![CI](https://github.com/xuange-hu/hookvet/actions/workflows/ci.yml/badge.svg)](https://github.com/xuange-hu/hookvet/actions/workflows/ci.yml)
-![tests-99%20passing](https://img.shields.io/badge/tests-99%20passing-brightgreen)
+![tests-102%20passing](https://img.shields.io/badge/tests-102%20passing-brightgreen)
 ![dependencies-0](https://img.shields.io/badge/dependencies-0-blue)
 ![rules-22](https://img.shields.io/badge/rules-22-informational)
 ![mcp-6%20tools](https://img.shields.io/badge/mcp-6%20tools-blueviolet)

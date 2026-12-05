@@ -143,6 +143,15 @@ def test_discover_finds_all_four_shapes(tmp_path):
     assert GIT_CONFIG in kinds
 
 
+def test_discover_hook_directory_directly(tmp_path):
+    # `hookvet scan .git/hooks` is the obvious invocation. Relative paths no
+    # longer carry the ".git/hooks/" prefix, so this used to find zero files.
+    for folder in (".git/hooks", ".githooks", ".husky"):
+        hook = _touch(tmp_path / folder / "pre-commit", "#!/bin/sh\necho hi\n")
+        found = dict(scanner.discover(tmp_path / folder))
+        assert found == {hook: SCRIPT}, folder
+
+
 def test_discover_skips_sample_hooks(tmp_path):
     _touch(tmp_path / ".git" / "hooks" / "pre-commit.sample", "#!/bin/sh\n")
     _touch(tmp_path / ".git" / "hooks" / "pre-push.sample", "#!/bin/sh\n")

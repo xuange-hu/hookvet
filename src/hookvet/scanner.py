@@ -65,6 +65,11 @@ def discover(path: Path) -> list[tuple[Path, str]]:
             return [(path, GIT_CONFIG)]
         return [(path, SCRIPT)]
 
+    # Pointing the scanner straight at a hook directory is the obvious thing
+    # to do (``hookvet scan .git/hooks``). The relative paths then no longer
+    # carry a ``.git/hooks/`` prefix, so without this every script is skipped.
+    root_is_hook_dir = path.name in HOOK_DIRS or path.as_posix().rstrip("/").endswith("/.git/hooks")
+
     found: list[tuple[Path, str]] = []
     for candidate in sorted(path.rglob("*")):
         if not candidate.is_file():
@@ -79,9 +84,11 @@ def discover(path: Path) -> list[tuple[Path, str]]:
         if relative == ".git/config":
             found.append((candidate, GIT_CONFIG))
             continue
-        in_hook_dir = any(
-            relative == d or relative.startswith(d + "/") for d in HOOK_DIRS
-        ) or relative.startswith(".git/hooks/")
+        in_hook_dir = (
+            root_is_hook_dir
+            or any(relative == d or relative.startswith(d + "/") for d in HOOK_DIRS)
+            or relative.startswith(".git/hooks/")
+        )
         if in_hook_dir and not name.startswith("."):
             found.append((candidate, SCRIPT))
     return found
