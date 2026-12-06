@@ -27,8 +27,15 @@ SEVERITY_ORDER = {"critical": 0, "high": 1, "medium": 2, "low": 3, "note": 4}
 # -- shared shell detectors -------------------------------------------------
 
 PIPE_TO_SHELL = re.compile(
-    r"\b(curl|wget)\b[^|;&]*\|\s*(sudo\s+)?(ba|z|k|da)?sh\b|"
-    r"\b(curl|wget)\b[^|;&]*\|\s*(sudo\s+)?python3?\b",
+    # After the pipe the interpreter can be reached through sudo/env and/or an
+    # absolute path: `| sudo -E bash`, `| env bash`, `| /bin/sh` all ran a
+    # remote script, but the old pattern required the bare word right after
+    # the pipe, so every one of them slipped past.
+    r"\b(curl|wget)\b[^|;&]*\|\s*"
+    r"(?:sudo\b(?:\s+-[a-zA-Z]+)*\s+)?(?:env\b\s+)?(?:[^\s|;&]*/)?"
+    r"(?:ba|z|k|da|fi|a)?sh\b|"
+    r"\b(curl|wget)\b[^|;&]*\|\s*"
+    r"(?:sudo\b(?:\s+-[a-zA-Z]+)*\s+)?(?:env\b\s+)?(?:[^\s|;&]*/)?python3?\b",
     re.IGNORECASE,
 )
 DOWNLOAD_THEN_RUN = re.compile(
