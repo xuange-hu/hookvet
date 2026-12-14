@@ -13,6 +13,9 @@
 
 ```bash
 uvx --from git+https://github.com/xuange-hu/hookvet hookvet demo
+> **PyPI 上还没有发布。** 下面的命令直接从 git 装 `v1` 标签；PyPI 名字已占位，
+> 现在 `pip install hookvet` 会 404。
+
 ```
 
 ## 为什么做这个
@@ -34,7 +37,7 @@ git hook 是仓库里信任等级最高的代码：它在**每一次提交**时�
 
 ## 三步上手
 
-```bash
+```
 # 1. 不装任何东西先跑起来——内置语料触发全部 22 条规则
 uvx --from git+https://github.com/xuange-hu/hookvet hookvet demo
 

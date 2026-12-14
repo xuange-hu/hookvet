@@ -13,6 +13,10 @@ every conclusion carries the file, line and byte offset that produced it. [ä¸­æ–
 
 ```bash
 uvx --from git+https://github.com/xuange-hu/hookvet hookvet demo
+> **Not on PyPI yet.** The commands below install the `v1` tag straight from
+> git; the name on PyPI is reserved but nothing is published there. `pip
+> install hookvet` would 404 today.
+
 ```
 
 ## Why this exists
@@ -36,7 +40,7 @@ attacker wrote them:
 
 ## Three steps
 
-```bash
+```
 # 1. run it without installing anything -- built-in corpus fires all 22 rules
 uvx --from git+https://github.com/xuange-hu/hookvet hookvet demo
 
